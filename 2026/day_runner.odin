@@ -30,8 +30,8 @@ run :: proc() {
 
 		// Run part 2
 		start = time.now()
-		elapsed = time.since(start)
 		result = sol.part_2(input)
+		elapsed = time.since(start)
 		fmt.printfln("└── Part 2: %d\t(elapsed time: %v)", result, elapsed)
 	}
 }
