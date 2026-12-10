@@ -99,16 +99,16 @@ day_01_part_2 :: proc(input: string) -> int {
 // Test code
 
 @(test)
-test_part_1 :: proc(t: ^testing.T) {
-	testing.expect_value(t, day_01_part_1(input), 186276)
+test_day_01_part_1 :: proc(t: ^testing.T) {
+	testing.expect_value(t, day_01_part_1(test_input_01), 186276)
 }
 
 @(test)
-test_part_2 :: proc(t: ^testing.T) {
-	testing.expect_value(t, day_01_part_2(input), 193050)
+test_day_01_part_2 :: proc(t: ^testing.T) {
+	testing.expect_value(t, day_01_part_2(test_input_01), 193050)
 }
 
-input :: """
+test_input_01 :: """
 		57
 		57
 		55

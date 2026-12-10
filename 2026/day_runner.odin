@@ -1,6 +1,7 @@
 package aoc2026
 
 import "core:fmt"
+import "core:log"
 import "core:os"
 import "core:time"
 
@@ -13,7 +14,7 @@ run :: proc() {
 		// Read input file.
 		data, err := os.read_entire_file(sol.input_file, context.allocator)
 		if err != nil {
-			fmt.printfln("Error: failed to read day %02d input (%s)", sol.day, sol.input_file)
+			log.errorf("failed to read day %02d input (%s)", sol.day, err)
 			break
 		}
 		defer delete(data)

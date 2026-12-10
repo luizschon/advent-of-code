@@ -9,4 +9,7 @@ DaySolution :: struct {
 	input_file: string,
 }
 
-solutions: []DaySolution : {DaySolution{1, sol.day_01_part_1, sol.day_01_part_2, "./input/day_01"}}
+solutions: []DaySolution : {
+	DaySolution{1, sol.day_01_part_1, sol.day_01_part_2, "./input/day_01"},
+	DaySolution{2, sol.day_02_part_1, sol.day_02_part_2, "./input/day_02"},
+}
