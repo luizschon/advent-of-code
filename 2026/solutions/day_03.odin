@@ -14,13 +14,35 @@ Point :: struct {
 	row, col: int,
 }
 
+Square :: struct {
+	top_left: Point,
+	size:     int,
+}
+
+get_points :: proc(sq: Square) -> (p1, p2, p3, p4: Point) {
+	p1 = sq.top_left
+	p2 = Point{p1.row, p1.col + sq.size - 1}
+	p3 = Point{p1.row + sq.size - 1, p1.col}
+	p4 = Point{p1.row + sq.size - 1, p1.col + sq.size - 1}
+	return
+}
+
 Grid :: struct {
 	data:       []Terrain,
 	rows, cols: int,
 }
 
-get_element :: proc(g: Grid, row, col: int) -> Terrain {
+get_element :: proc {
+	get_element_point,
+	get_element_row_col,
+}
+
+get_element_row_col :: proc(g: Grid, row, col: int) -> Terrain {
 	return g.data[row * g.cols + col]
+}
+
+get_element_point :: proc(g: Grid, p: Point) -> Terrain {
+	return g.data[p.row * g.cols + p.col]
 }
 
 @(require_results)
@@ -49,7 +71,7 @@ swap :: proc(a, b: $T) -> (T, T) {
 	return b, a
 }
 
-is_artificial_forest :: proc(g: Grid, from, to: Point) -> bool {
+is_artificial_forest_simple :: proc(g: Grid, from, to: Point) -> bool {
 	if from.row > to.row do swap(from.row, to.row)
 	if from.col > to.col do swap(from.col, to.col)
 
@@ -65,7 +87,20 @@ is_artificial_forest :: proc(g: Grid, from, to: Point) -> bool {
 		get_element(g, to.row, from.col) == .Tree &&
 		get_element(g, to.row, to.col) == .Tree \
 	)
+}
 
+count_artificial_forests_in :: proc(g: Grid, sq: Square) -> (res: int) {
+	p1, p2, p3, p4 := get_points(sq)
+
+	for offset in 0 ..< sq.size - 1 {
+		if get_element(g, Point{p1.row, p1.col + offset}) == .Tree &&
+		   get_element(g, Point{p2.row + offset, p2.col}) == .Tree &&
+		   get_element(g, Point{p3.row - offset, p3.col}) == .Tree &&
+		   get_element(g, Point{p4.row, p4.col - offset}) == .Tree {
+			res += 1
+		}
+	}
+	return
 }
 
 parse :: proc(input: string) -> (res: Grid) {
@@ -96,7 +131,7 @@ day_03_part_1 :: proc(input: string) -> (res: int) {
 			to := Point{i + 1, j + 1}
 
 			for to.row < grid.rows && to.col < grid.cols {
-				if is_artificial_forest(grid, from, to) do res += 1
+				if is_artificial_forest_simple(grid, from, to) do res += 1
 				to = Point{to.row + 1, to.col + 1}
 			}
 		}
@@ -105,6 +140,17 @@ day_03_part_1 :: proc(input: string) -> (res: int) {
 }
 
 day_03_part_2 :: proc(input: string) -> (res: int) {
+	grid := parse(input)
+	defer delete_grid(grid)
+
+	for i in 0 ..< grid.rows - 1 {
+		for j in 0 ..< grid.cols - 1 {
+			for size in 1 ..= (min(grid.rows - i, grid.cols - j)) {
+				square := Square{Point{i, j}, size}
+				res += count_artificial_forests_in(grid, square)
+			}
+		}
+	}
 	return
 }
 
@@ -113,39 +159,107 @@ day_03_part_2 :: proc(input: string) -> (res: int) {
 
 @(test)
 test_day_03_part_1 :: proc(t: ^testing.T) {
-	test_input_03: []string = {
-		"""
+	test_input: []string = {
+		`
     #.###
     .##.#
     ##.##
     .#.#.
     .##.#
-    """,
-		"""
+    `,
+		`
     .##..
     .##.#
     .....
     #.##.
     ..##.
-    """,
-		"""
+    `,
+		`
     #.#.#
     .....
     #.#.#
     .....
     #.#.#
-    """,
-		"""
+    `,
+		`
     #####
     #####
     #####
     #####
     #####
-    """,
+    `,
 	}
 	expected: []int = {1, 2, 5, 30}
 
-	for test, i in test_input_03 {
+	for test, i in test_input {
 		testing.expect_value(t, day_03_part_1(test), expected[i])
+	}
+}
+
+@(test)
+test_day_03_part_2 :: proc(t: ^testing.T) {
+	test_input: []string = {
+		`
+		#...#
+		.....
+		.....
+		.....
+		#...#
+	 	`,
+		`
+		.#...
+		....#
+		.....
+		#....
+		...#.
+	  `,
+		`
+		..#..
+		.....
+		#...#
+		.....
+		..#..
+	  `,
+		`
+		....#..
+		.......
+		#......
+		.......
+		......#
+		.......
+		..#....
+	  `,
+		`
+		#..#..#
+		.......
+		.......
+		#..#..#
+		.......
+		.......
+		#..#..#
+	  `,
+		`
+		..#....
+		....#..
+		.#....#
+		...#...
+		#....#.
+		..#....
+		....#..
+	  `,
+		`
+		#######
+		#######
+		#######
+		#######
+		#######
+		#######
+		#######
+	  `,
+	}
+	expected: []int = {1, 1, 1, 1, 6, 6, 196}
+
+	for test, i in test_input {
+		testing.expect_value(t, day_03_part_2(test), expected[i])
 	}
 }
