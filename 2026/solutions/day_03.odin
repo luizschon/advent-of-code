@@ -103,7 +103,7 @@ count_artificial_forests_in :: proc(g: Grid, sq: Square) -> (res: int) {
 	return
 }
 
-parse :: proc(input: string) -> (res: Grid) {
+parse_day_03 :: proc(input: string) -> (res: Grid) {
 	trimmed := strings.trim_space(input)
 	lines := strings.split_lines(trimmed)
 	defer delete(lines)
@@ -122,7 +122,7 @@ parse :: proc(input: string) -> (res: Grid) {
 }
 
 day_03_part_1 :: proc(input: string) -> (res: int) {
-	grid := parse(input)
+	grid := parse_day_03(input)
 	defer delete_grid(grid)
 
 	for i in 0 ..< grid.rows - 1 {
@@ -140,7 +140,7 @@ day_03_part_1 :: proc(input: string) -> (res: int) {
 }
 
 day_03_part_2 :: proc(input: string) -> (res: int) {
-	grid := parse(input)
+	grid := parse_day_03(input)
 	defer delete_grid(grid)
 
 	for i in 0 ..< grid.rows - 1 {
