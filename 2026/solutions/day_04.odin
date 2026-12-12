@@ -8,10 +8,31 @@ day_04_part_1 :: proc(input: string) -> (res: int) {
 
 	for line in strings.split_lines_iterator(&trimmed) {
 		barcode := strings.trim_space(line)
-		longest_prefix_at: [1000]int
-		length := 0
-		i := 1
 
+		// Try all possible pattern lengths
+		for pat_len in 1 ..= len(barcode) {
+			valid := true
+			// Since '?' colors could change for different pattern sizes, restarts pattern array
+			pattern: [128]u8
+
+			pattern_test: for p in 0 ..< pat_len {
+				for i := p; i < len(barcode); i += pat_len {
+					if barcode[i] == '?' do continue
+
+					if pattern[p] == {} {
+						pattern[p] = barcode[i]
+					} else if pattern[p] != barcode[i] {
+						valid = false
+						break pattern_test
+					}
+				}
+			}
+
+			if valid {
+				res += pat_len
+				break
+			}
+		}
 	}
 	return
 }
