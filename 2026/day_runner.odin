@@ -5,8 +5,12 @@ import "core:log"
 import "core:os"
 import "core:time"
 
-run :: proc() {
+run :: proc(days: Day_Set) {
 	for sol, i in solutions {
+		if days != {} && sol.day not_in days {
+			continue
+		}
+
 		if i != 0 {
 			fmt.println()
 		}

@@ -3,7 +3,7 @@ package aoc2026
 import sol "solutions"
 
 DaySolution :: struct {
-	day:        uint,
+	day:        int,
 	part_1:     proc(input: string) -> int,
 	part_2:     proc(input: string) -> int,
 	input_file: string,

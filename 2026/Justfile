@@ -1,5 +1,5 @@
-run:
-  odin run .
+run *args='':
+  odin run . -- {{args}}
 
-test:
-  odin test solutions -define:ODIN_TEST_LOG_LEVEL=debug 
+test *args='':
+  odin test solutions -define:ODIN_TEST_LOG_LEVEL=debug {{args}}
