@@ -133,7 +133,9 @@ to_octal :: proc(x: int) -> (res: int) {
 	return
 }
 
-day_05_part_1 :: proc(input: string) -> (res: int) {
+Dfs_Proc :: proc(bs: []Button, possible_values_set: ^map[int]int, state: int = 0, depth: int = 0)
+
+solve_day_05 :: proc(input: string, dfs: Dfs_Proc) -> (res: int) {
 	trimmed := strings.trim_space(input)
 	available_buttons: [dynamic]Button
 	defer delete(available_buttons)
@@ -142,21 +144,9 @@ day_05_part_1 :: proc(input: string) -> (res: int) {
 		append(&available_buttons, parse_button(b))
 	}
 
-	dfs :: proc(bs: []Button, state, depth: int, possible_values: ^map[int]int) {
-		MAX_DEPTH :: 3
-		possible_values[state] = {}
-		if (depth >= MAX_DEPTH) {
-			return
-		}
-
-		for b in bs {
-			dfs(bs, press_button(state, b), depth + 1, possible_values)
-		}
-	}
-
 	possible_values: map[int]int
 	defer delete(possible_values)
-	dfs(available_buttons[:], 0, 0, &possible_values)
+	dfs(available_buttons[:], &possible_values)
 
 	for k, _ in possible_values {
 		res += k
@@ -164,16 +154,24 @@ day_05_part_1 :: proc(input: string) -> (res: int) {
 	return
 }
 
-day_05_part_2 :: proc(input: string) -> (res: int) {
-	trimmed := strings.trim_space(input)
-	available_buttons: [dynamic]Button
-	defer delete(available_buttons)
+day_05_part_1 :: proc(input: string) -> (res: int) {
+	dfs :: proc(bs: []Button, possible_values: ^map[int]int, state: int = 0, depth: int = 0) {
+		MAX_DEPTH :: 3
+		possible_values[state] = {}
+		if (depth >= MAX_DEPTH) {
+			return
+		}
 
-	for b in strings.split_iterator(&trimmed, " ") {
-		append(&available_buttons, parse_button(b))
+		for b in bs {
+			dfs(bs, possible_values, press_button(state, b), depth + 1)
+		}
 	}
 
-	dfs :: proc(bs: []Button, state, depth: int, possible_values: ^map[int]int) {
+	return solve_day_05(input, dfs)
+}
+
+day_05_part_2 :: proc(input: string) -> (res: int) {
+	dfs :: proc(bs: []Button, possible_values: ^map[int]int, state: int = 0, depth: int = 0) {
 		// Stop searching if current value was already reached
 		if (state in possible_values) {
 			return
@@ -181,18 +179,11 @@ day_05_part_2 :: proc(input: string) -> (res: int) {
 		possible_values[state] = {}
 
 		for b in bs {
-			dfs(bs, press_button(state, b), depth + 1, possible_values)
+			dfs(bs, possible_values, press_button(state, b), depth + 1)
 		}
 	}
 
-	possible_values: map[int]int
-	defer delete(possible_values)
-	dfs(available_buttons[:], 0, 0, &possible_values)
-
-	for k, _ in possible_values {
-		res += k
-	}
-	return
+	return solve_day_05(input, dfs)
 }
 
 // --------------------------------------
